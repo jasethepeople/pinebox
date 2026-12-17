@@ -1,0 +1,27 @@
+services:
+  pinebox:
+    build: .
+    init: true
+    restart: unless-stopped
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=16m
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    ports:
+      - "127.0.0.1:${PINEBOX_HOST_PORT:-3000}:3000"
+    environment:
+      NODE_ENV: production
+      PINEBOX_MODE: ${PINEBOX_MODE:-mock}
+      PINEAPPLE_BASE_URL: ${PINEAPPLE_BASE_URL:-http://172.16.42.1:1471}
+      PINEBOX_PORT: "3000"
+      PINEBOX_BIND_HOST: 0.0.0.0
+      PINEBOX_DOCKER: "true"
+      PINEBOX_DATA_DIR: /app/data
+    volumes:
+      - pinebox-data:/app/data
+
+volumes:
+  pinebox-data:
